@@ -4,8 +4,18 @@ const WIKI={
 "Dumbbell":"Dumbbell","Barbell":"Barbell","Weight plates":"Weight plate","Kettlebell":"Kettlebell","Medicine ball":"Medicine ball","Smith machine":"Smith machine","Cable machine":"Cable machine","Lat pulldown":"Pulldown exercise","Leg press":"Leg press","Leg extension":"Leg extension","Leg curl":"Leg curl","Chest press":"Chest press","Treadmill":"Treadmill","Rowing machine":"Indoor rower","Elliptical":"Elliptical trainer","Stair climber":"Stair climber","Squat rack":"Power rack","Flat and incline bench":"Bench (weight training)","Pull-up bar":"Pull-up (exercise)","Resistance bands":"Resistance band","Foam roller":"Foam roller","Plyo box":"Plyometrics","Exercise mat":"Yoga mat",
 "Salmon rice bowl":"Salmon as food","Overnight oats power jar":"Overnight oats","Quinoa chicken salad":"Quinoa","Lean beef and broccoli":"Beef and broccoli","Berry yogurt parfait":"Parfait","Chicken tinola":"Tinola","Grilled bangus":"Milkfish","Ginisang monggo":"Mung bean","Ginisang kalabasa":"Calabaza","Egg and kamote breakfast":"Sweet potato","Banana recovery shake":"Smoothie"
 };
-/* starter videos, one tap to play */
-const VIDEOS={"Squat":"xqvCmoLULNY","Push-up":"WDIpL0pjun0","Plank":"ASdvN_XEl_c","Lunge":"krXwDPKKiSM","Deadlift":"XxWcirHIwVo","Jumping jacks":"nGaXj3kkmrU","Glute bridge":"DmKme0glAcI"};
+/* one video for each exercise, one tap to play */
+const VIDEOS={
+"March in place":"sLjB2hey-r4","Arm circles":"P3dzI9opLGE","Leg swings":"difYoBtZi2s",
+"Wall push-up":"KlyFLqmbfHQ","Push-up":"WDIpL0pjun0","Dumbbell bench press":"sTYWWaunX8o",
+"Superman":"J9zXkxUAfUA","Dumbbell row":"epSR-ma7BsY","Lat pulldown":"AKl1em_pH_c","Deadlift":"XxWcirHIwVo",
+"Overhead press":"YI_VHFjfB-g","Biceps curl":"AynDk444XZ4","Chair dip":"AWz_7B1cch0",
+"Plank":"ASdvN_XEl_c","Side plank":"N_s9em1xTqU","Crunch":"TBZAdtsoGgw","Dead bug":"bxn9FBrt4-A",
+"Squat":"xqvCmoLULNY","Lunge":"krXwDPKKiSM","Glute bridge":"DmKme0glAcI","Calf raise":"k8ipHzKeAkQ","Goblet squat":"nfX7IFK9UNI",
+"Squat jump":"YGGq0AE5Uyc","Skater hop":"dzVTuvRojzA","Short sprints":"nV0i5Z3qybw",
+"Jumping jacks":"nGaXj3kkmrU","Jump rope":"_UTR1VWg8WY",
+"Hamstring stretch":"D6e72b7-EyQ","Quad stretch":"D6e72b7-EyQ","Chest stretch":"YAtrTy1C2Fs"
+};
 
 /* ---------- voice ---------- */
 let coachTimer=null;
@@ -63,7 +73,7 @@ async function photo(box){
 const videoId=t=>(t.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
 function videoBox(name){
   const id=load("vid",{})[name]||VIDEOS[name];
-  return "<h3>🎬 Video</h3>"+(id?"<button class='btn' data-play='"+id+"'>▶ Play video here</button><a class='src' target='_blank' rel='noopener' href='https://www.youtube.com/watch?v="+id+"'>Not playing? Open in YouTube</a>":"<p class='src'>No video yet. Find one, copy its link and paste it here.</p>")+
+  return "<h3>🎬 Video</h3>"+(id?"<button class='btn' data-play='"+id+"'>▶ Watch and follow</button><a class='src' target='_blank' rel='noopener' href='https://www.youtube.com/watch?v="+id+"'>Not playing? Open in YouTube</a>":"<p class='src'>No video yet. Find one, copy its link and paste it here.</p>")+
   "<input placeholder='Paste a YouTube link' aria-label='YouTube link for "+name+"'><button class='btn ghost2' data-addvid=\""+name+"\">Use this video</button>";
 }
 
@@ -74,7 +84,7 @@ function videoBox(name){
   const h=sec.querySelector("h2");
   h.insertAdjacentHTML("afterend","<button class='btn gold' data-read>🔊 Read to me</button>"+(e?"<button class='btn' data-coach>🏅 Coach me with voice</button><div class='coach' aria-live='off'></div>":"")+(q||e?"":""));
   if(WIKI[title])sec.querySelector(".num").insertAdjacentHTML("beforebegin","<div class='photo' data-photo=\""+WIKI[title]+"\"></div>");
-  if(e)sec.querySelector(".num").insertAdjacentHTML("beforebegin","<div class='video'>"+videoBox(e.n)+"</div>");
+  if(e)sec.querySelector(".stage").insertAdjacentHTML("afterend","<div class='video'>"+videoBox(e.n)+"</div>");
 });
 
 /* ---------- page turn sound ---------- */
