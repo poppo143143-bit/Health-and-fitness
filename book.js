@@ -5,30 +5,6 @@ function today(){return new Date().toLocaleDateString("en-CA")}
 const $=id=>document.getElementById(id);
 const li=(a,t="ol")=>"<"+t+">"+a.map(x=>"<li>"+x+"</li>").join("")+"</"+t+">";
 
-/* figures: head x,y | body | gear */
-const POSE={
-walk:[60,18,"M60 26V58L44 90M60 58L74 74L76 90M60 36L44 52M60 36L76 50",""],
-run:[68,18,"M64 26L54 54L34 70L26 62M54 54L76 66L70 90M60 36L42 34M60 36L80 46",""],
-circles:[60,18,"M60 26V60L46 90M60 60L74 90M60 36L20 36M60 36L100 36","M14 28q12-8 14 8M106 28q-12-8-14 8"],
-wall:[58,22,"M62 30L74 56L90 88M64 34L42 40","M36 8V90"],
-plank:[22,54,"M30 60L100 82M32 62V82H18",""],
-bench:[28,52,"M36 58H74L90 72V90M46 56V30M62 56V30","M20 68H80M30 68V90M36 30H72"],
-superman:[30,56,"M38 62L80 70M38 62L14 46M80 70L108 54",""],
-hinge:[36,30,"M42 36L72 48L68 70V90M50 40L48 68","M36 70H60"],
-pull:[60,32,"M60 40V68H84V90M60 46L38 14M60 46L82 14","M26 14H94"],
-press:[60,32,"M60 40V64L46 90M60 64L74 90M60 46L42 34V14M60 46L78 34V14","M32 14H52M68 14H88"],
-curl:[60,18,"M60 26V60L48 90M60 60L72 90M60 34L60 50L78 38","M74 34L84 44"],
-dip:[46,22,"M46 30V58M46 36L68 50V58M46 58L82 66L96 86","M60 58H80M68 58V88"],
-crunch:[36,48,"M42 54L62 78L82 56L100 80M46 58L68 62",""],
-squat:[52,22,"M54 30L48 58L74 62L68 90M54 38H84",""],
-lunge:[58,18,"M58 26V56L84 64V90M58 56L42 78L16 88",""],
-bridge:[20,76,"M28 80L64 56L84 62V88M30 84H56",""],
-stand:[60,18,"M60 26V60V90M60 34L46 56M60 34L76 46",""],
-jump:[60,24,"M60 32V58L38 74L48 88M60 58L82 74L72 88M60 38L34 12M60 38L86 12",""],
-bike:[50,20,"M52 28L58 50L76 62L70 78M54 36L82 38","M30 78a12 12 0 1 0 1 0M94 78a12 12 0 1 0 1 0M30 78L58 56L94 78M82 38V60"]
-};
-function fig(p,n){const f=POSE[p];return "<svg class='fig' viewBox='0 0 120 100' role='img' aria-label='Drawing of "+n+"'><g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M8 94H112' stroke='#d9c9a3' stroke-width='3'/><path d='"+f[3]+"' stroke='#b08d3c' stroke-width='4'/><g stroke='currentColor' stroke-width='6'><circle cx='"+f[0]+"' cy='"+f[1]+"' r='8'/><path d='"+f[2]+"'/></g></g></svg>"}
-
 /* flat lists */
 const EX=[],FOOD=[];
 CHAPTERS_EX.forEach(c=>c[3].forEach(e=>EX.push({n:e[0],pose:e[1],r:e[2],eq:e[3],s:e[4].split(";"),t:e[5],a:e[6],p:c[0],col:c[2]})));
@@ -53,11 +29,11 @@ page("Weekly plans","#8c2f1b",()=>"<h2>Weekly plans</h2><h3>Beginner</h3>"+li(["
 
 CHAPTERS_EX.forEach(c=>{
   chapter(c[0],c[1],c[2],c[3].length+" exercises, one on each page.");
-  EX.forEach((e,i)=>{if(e.p===c[0])e.page=page(e.n,e.col,()=>"<span class='tag'>"+e.p+"</span><h2>"+e.n+"</h2>"+fig(e.pose,e.n)+"<div class='pills'><span>🔁 "+e.r+"</span><span>🧰 "+e.eq+"</span></div>"+li(e.s)+"<div class='box'><b>💡 Tip</b><p>"+e.t+"</p></div><div class='box'><b>🏅 For players</b><p>"+e.a+"</p></div>"+star(e.n)+"<a class='btn' target='_blank' rel='noopener' href='https://www.youtube.com/results?search_query="+encodeURIComponent("how to do "+e.n+" proper form")+"'>▶ Find videos</a>")});
+  EX.forEach((e,i)=>{if(e.p===c[0])e.page=page(e.n,e.col,()=>"<span class='tag'>"+e.p+"</span><h2>"+e.n+"</h2>"+fig(EXA[e.n],e.n)+"<div class='pills'><span>🔁 "+e.r+"</span><span>🧰 "+e.eq+"</span></div>"+li(e.s)+"<div class='box'><b>💡 Tip</b><p>"+e.t+"</p></div><div class='box'><b>🏅 For players</b><p>"+e.a+"</p></div>"+star(e.n)+"<a class='btn' target='_blank' rel='noopener' href='https://www.youtube.com/results?search_query="+encodeURIComponent("how to do "+e.n+" proper form")+"'>▶ Find videos</a>")});
 });
 
 chapter("Gym equipment","🏋️‍♀️","#364fc7","What each thing in the gym is for.");
-EQUIPMENT.forEach(g=>page(g[0],g[1],()=>"<h2>"+g[0]+"</h2>"+g[2].map(x=>"<div class='box'><b>"+x[0]+"</b><p>"+x[1]+"</p></div>").join("")));
+EQUIPMENT.forEach(g=>g[2].forEach(x=>{const q=EQA[x[0]];page(x[0],g[1],()=>"<span class='tag'>"+g[0]+"</span><h2>"+x[0]+"</h2><p>"+x[1]+"</p>"+fig(q,x[0])+"<h3>How to use</h3>"+li(q[3].split(";"))+"<div class='box warn'><b>⚠️ Safety</b><p>"+q[4]+"</p></div>",{words:g[0]+" "+x[1]})}));
 
 chapter("Athlete nutrition","🥇","#a61e4d","Fuel for people who train hard.");
 page("The athlete's plate","#a61e4d",()=>"<h2>The athlete's plate</h2><p class='src'>General ranges from sports nutrition position papers, per kg of body weight a day</p><div class='box'><b>🍚 Carbohydrate</b><p>Light training 3 to 5 g. Moderate 5 to 7 g. Hard 6 to 10 g.</p></div><div class='box'><b>🍗 Protein</b><p>1.2 to 2.0 g, spread over the day.</p></div><div class='box'><b>🥑 Fat</b><p>About 20 to 35% of daily energy.</p></div><div class='box'><b>Note</b><p>These are for adult athletes. Teens and people with kidney or other illness need personal advice.</p></div>");
@@ -99,7 +75,8 @@ P.forEach((p,i)=>{
   s.innerHTML="<div class='paper'>"+p.html()+(i?"<div class='num'>"+(i+1)+"</div>":"")+"</div>";book.appendChild(s);
 });
 function refresh(){for(const id in live)$(id).innerHTML=live[id]()}
-function mark(){$("count").textContent=(cur+1)+" / "+P.length;if(cur>1)save("mark",cur)}
+function play(){[...book.children].forEach((s,i)=>s.querySelectorAll("svg.fig").forEach(v=>{if(i===cur&&moving()&&!v.dataset.off)v.unpauseAnimations();else v.pauseAnimations()}))}
+function mark(){play();$("count").textContent=(cur+1)+" / "+P.length;if(cur>1)save("mark",cur)}
 function go(i){
   cur=Math.max(0,Math.min(P.length-1,i));
   book.scrollTo({left:cur*book.clientWidth,behavior:"instant"});
@@ -115,8 +92,7 @@ $("q").oninput=e=>{
     h=P.map((p,i)=>{
       const x=EX.find(v=>v.page===i),f=FOOD.find(v=>v.page===i);
       const text=(p.title+" "+(p.words||"")+" "+(x?x.p+" "+x.eq:"")+" "+(f?f.i.join(" ")+" "+f.b:"")+" "+(book.children[i].id||"")).toLowerCase();
-      const eq=EQUIPMENT.find(v=>v[0]===p.title);
-      return (text+(eq?" "+eq[2].join(" ").toLowerCase():"")).includes(w)?jump(i,p.title):"";
+      return text.includes(w)?jump(i,p.title):"";
     }).join("")||"<p>Nothing found.</p>";
   }
   $("res").innerHTML=h;
@@ -142,7 +118,8 @@ function startTimer(){
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   const d=b.dataset;
-  if(d.go!==undefined)go(+d.go);
+  if(d.anim!==undefined){const v=b.querySelector("svg");if(v.animationsPaused()){delete v.dataset.off;v.unpauseAnimations()}else{v.dataset.off=1;v.pauseAnimations()}}
+  else if(d.go!==undefined)go(+d.go);
   else if(d.nav==="prev")go(cur-1);
   else if(d.nav==="next")go(cur+1);
   else if(d.nav==="contents")go(1);
