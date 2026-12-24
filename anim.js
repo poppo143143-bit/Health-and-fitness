@@ -93,25 +93,64 @@ function body(p){return "M"+p[1].join(" ")+"L"+p[2].join(" ")+limbs(p,0)}
 /* side views where the far arm and leg are drawn lighter */
 const SIDE=["March in place","Short sprints","Walking","Treadmill","Stationary bike","Elliptical","Stair climber"];
 const moving=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
-function an(attr,a,b){return "<animate attributeName='"+attr+"' values='"+[a,a,b,b,a].join(";")+"' keyTimes='0;0.12;0.5;0.62;1' dur='2.8s' repeatCount='indefinite'/>"}
-function circle(a,b,r,extra){return "<circle cx='"+a[0]+"' cy='"+a[1]+"' r='"+r+"' "+(extra||"")+">"+an("cx",a[0],b[0])+an("cy",a[1],b[1])+"</circle>"}
-function line(a1,a2,b1,b2){return "<line x1='"+a1[0]+"' y1='"+a1[1]+"' x2='"+a2[0]+"' y2='"+a2[1]+"'>"+an("x1",a1[0],b1[0])+an("y1",a1[1],b1[1])+an("x2",a2[0],b2[0])+an("y2",a2[1],b2[1])+"</line>"}
-function path(a,b,extra){return "<path d='"+a+"' "+(extra||"")+">"+an("d",a,b)+"</path>"}
+/* 2 frames: move, hold, move back. More frames: a smooth loop */
+function an(attr,v){
+  const two=v.length===2,list=two?[v[0],v[0],v[1],v[1],v[0]]:v.concat(v[0]);
+  return "<animate attributeName='"+attr+"' values='"+list.join(";")+"' "+(two?"keyTimes='0;0.12;0.5;0.62;1' dur='2.8s'":"dur='"+LOOP+"s'")+" repeatCount='indefinite'/>"}
+let LOOP=1.2;
+function circle(F,i,r,extra){const p=F.map(f=>Array.isArray(i)?i:f[i]);return "<circle cx='"+p[0][0]+"' cy='"+p[0][1]+"' r='"+r+"' "+(extra||"")+">"+an("cx",p.map(q=>q[0]))+an("cy",p.map(q=>q[1]))+"</circle>"}
+function line(A,B){return "<line x1='"+A[0][0]+"' y1='"+A[0][1]+"' x2='"+B[0][0]+"' y2='"+B[0][1]+"'>"+an("x1",A.map(p=>p[0]))+an("y1",A.map(p=>p[1]))+an("x2",B.map(p=>p[0]))+an("y2",B.map(p=>p[1]))+"</line>"}
+function path(d,extra){return "<path d='"+d[0]+"' "+(extra||"")+">"+an("d",d)+"</path>"}
+
+/* real walking, running and pedalling cycles */
+const r1=n=>Math.round(n*10)/10,pt=(p,len,a)=>[r1(p[0]+len*Math.sin(a)),r1(p[1]+len*Math.cos(a))];
+const str=p=>p.map(q=>q.join(" ")).join(",");
+function gait(o){return Array.from({length:12},(_,n)=>{
+  const t=n/12*2*Math.PI,hip=[60,r1(o.y-o.bob*Math.abs(Math.cos(t)))],sh=[hip[0]+o.lean,hip[1]-29],head=[sh[0]+o.lean/3,sh[1]-10];
+  const leg=u=>{const th=o.march?o.a*Math.max(0,Math.sin(u)):o.a*Math.sin(u),k=o.march?th:o.b*Math.max(0,Math.cos(u)),kn=pt(hip,19,th);return [kn,pt(kn,19,th-k)]};
+  const arm=u=>{const a=-o.c*Math.sin(u),e=pt(sh,15,a);return [e,pt(e,14,a+o.bend)]};
+  return str([head,sh,hip,...leg(t),...leg(t+Math.PI),...arm(t),...arm(t+Math.PI)]);
+})}
+/* feet follow a circle or oval, knees are worked out from them */
+function pedal(o){return Array.from({length:12},(_,n)=>{
+  const t=n/12*2*Math.PI;
+  const leg=u=>{const f=[r1(o.c[0]+o.rx*Math.cos(u)),r1(o.c[1]+o.ry*Math.sin(u))],dx=f[0]-o.hip[0],dy=f[1]-o.hip[1],d=Math.min(37.9,Math.hypot(dx,dy));
+    const a=Math.atan2(dx,dy)+Math.acos(d/38);return [pt(o.hip,19,a),f]};
+  const arm=u=>{const h=[r1(o.hand[0]+o.swing*Math.cos(u)),o.hand[1]];return [[r1((o.sh[0]+h[0])/2),r1((o.sh[1]+h[1])/2+7)],h]};
+  return str([o.head,o.sh,o.hip,...leg(t),...leg(t+Math.PI),...arm(t),...arm(t+Math.PI)]);
+})}
+const WALK=gait({y:57,bob:1.5,lean:2,a:.45,b:.9,c:.5,bend:.35});
+const CYCLE={
+"Walking":[WALK,1.3],"Treadmill":[WALK,1.3],
+"Short sprints":[gait({y:56,bob:3,lean:9,a:.9,b:1.7,c:1,bend:1.5}),.7],
+"March in place":[gait({y:56,bob:1,lean:0,a:1.3,b:0,c:.8,bend:1.2,march:true}),1.2],
+"Stationary bike":[pedal({head:[62,20],sh:[58,30],hip:[46,56],c:[64,78],rx:8,ry:8,hand:[78,44],swing:0}),1.4],
+"Elliptical":[pedal({head:[60,14],sh:[58,24],hip:[58,52],c:[62,85],rx:11,ry:4,hand:[74,36],swing:8}),1.6],
+"Stair climber":[pedal({head:[60,8],sh:[58,18],hip:[56,46],c:[64,72],rx:5,ry:9,hand:[70,36],swing:2}),1.6]
+};
+/* scenery that slides past, so walking and running go somewhere */
+const OUTDOOR=["Walking","Short sprints"];
+function scenery(dur){
+  const item=x=>"<g transform='translate("+x+" 0)'><path d='M20 94V72' stroke='#8d7a52' stroke-width='3'/><circle cx='20' cy='64' r='12' fill='#b2f2bb' stroke='none'/><path d='M70 99h16' stroke='#b08d3c' stroke-width='3'/></g>";
+  return "<circle cx='104' cy='6' r='9' fill='#ffd43b' stroke='none'/><g>"+item(0)+item(120)+item(240)+"<animateTransform attributeName='transform' type='translate' from='0 0' to='-120 0' dur='"+dur+"s' repeatCount='indefinite'/></g>";
+}
+
 function fig(data,name){
-  const a=xy(data[0]),b=xy(data[1]);let fixed="",gear="";
+  const cyc=CYCLE[name];if(cyc)LOOP=cyc[1];
+  const F=(cyc?cyc[0]:data.slice(0,2)).map(xy),col=i=>F.map(f=>f[i]);let fixed="",gear="";
   (data[2]||"").split(" ").filter(Boolean).forEach(t=>{
     const k=t[0],n=t.slice(1).split(",").map(Number),iron="fill='#495057' stroke='#212529'";
     if(FIXED[k]!==undefined)fixed+=FIXED[k];
-    if(k==="d")(n[0]===1?[8]:[8,10]).forEach(i=>gear+=circle(a[i],b[i],5,iron));
-    if(k==="b")gear+=circle(a[8],b[8],t==="b1"?6:10,iron)+circle(a[8],b[8],2,"fill='#fff'");
-    if(k==="k"||k==="m")gear+=circle(a[8],b[8],k==="m"?9:7,k==="m"?"fill='#c92a2a'":iron);
-    if(k==="c")gear+=line(n,a[8],n,b[8])+circle(a[8],b[8],3,iron);
-    if(k==="l")gear+=line(n,a[8],n,b[8]);
-    if(k==="f")gear+=circle(a[4],b[4],5,iron);
-    if(k==="p"){const e=p=>[[p[4][0]-9,p[4][1]-11],[p[4][0]+9,p[4][1]+11]],x=e(a),y=e(b);gear+=line(x[0],x[1],y[0],y[1])}
-    if(k==="n")gear+=line(a[8],a[4],b[8],b[4])+line(a[10],a[6],b[10],b[6]);
-    if(k==="r"){const q=(p,y)=>"M"+p[8].join(" ")+"Q60 "+y+" "+p[10].join(" ");gear+=path(q(a,150),q(b,-40),"fill='none'")}
+    if(k==="d")(n[0]===1?[8]:[8,10]).forEach(i=>gear+=circle(F,i,5,iron));
+    if(k==="b")gear+=circle(F,8,t==="b1"?6:10,iron)+circle(F,8,2,"fill='#fff'");
+    if(k==="k"||k==="m")gear+=circle(F,8,k==="m"?9:7,k==="m"?"fill='#c92a2a'":iron);
+    if(k==="c")gear+=line(F.map(()=>n),col(8))+circle(F,8,3,iron);
+    if(k==="l")gear+=line(F.map(()=>n),col(8));
+    if(k==="f")gear+=circle(F,4,5,iron);
+    if(k==="p"){const e=(dx,dy)=>F.map(f=>[f[4][0]+dx,f[4][1]+dy]);gear+=line(e(-9,-11),e(9,11))}
+    if(k==="n")gear+=line(col(8),col(4))+line(col(10),col(6));
+    if(k==="r")gear+=path(F.map((p,i)=>"M"+p[8].join(" ")+"Q60 "+(i?-40:150)+" "+p[10].join(" ")),"fill='none'");
     if(k==="F")gear+="<circle cx='62' cy='85' r='9' fill='#1864ab'/>";
   });
-  return "<button class='stage' data-anim aria-label='Moving drawing of "+name+". Tap to pause or play'><svg class='fig' viewBox='-4 -10 128 112'><g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M6 95H114' stroke='#d9c9a3' stroke-width='3'/><path d='"+fixed+"' stroke='#8d7a52' stroke-width='3'/><g stroke='currentColor' stroke-width='5.5'>"+path(limbs(a,1),limbs(b,1),SIDE.includes(name)?"opacity='.4'":"")+path(body(a),body(b))+circle(a[0],b[0],8,"fill='#fff'")+"</g><g stroke='#b08d3c' stroke-width='2.5'>"+gear+"</g></g></svg><span>▶ tap to pause or play</span></button>";
+  return "<button class='stage' data-anim aria-label='Moving drawing of "+name+". Tap to pause or play'><svg class='fig' viewBox='-4 -10 128 112'><g fill='none' stroke-linecap='round' stroke-linejoin='round'>"+(OUTDOOR.includes(name)?scenery(name==="Walking"?5:2):"")+"<path d='M-4 95H124' stroke='#d9c9a3' stroke-width='3'/><path d='"+fixed+"' stroke='#8d7a52' stroke-width='3'/><g stroke='currentColor' stroke-width='5.5'>"+path(F.map(p=>limbs(p,1)),SIDE.includes(name)?"opacity='.4'":"")+path(F.map(body))+circle(F,0,8,"fill='#fff'")+"</g><g stroke='#b08d3c' stroke-width='2.5'>"+gear+"</g></g></svg><span>▶ tap to pause or play</span></button>";
 }

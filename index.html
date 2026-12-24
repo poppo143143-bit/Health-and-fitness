@@ -58,10 +58,19 @@ input{display:block;width:100%;padding:11px;border:2px solid #d9bd73;border-radi
 .frame h1{font-size:34px;margin:14px 0;text-shadow:0 2px 2px #000}
 .frame p{letter-spacing:1px}
 nav{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px 8px}
-nav button{background:#5c1a1b;color:#f7dc8a;padding:11px 12px;min-width:46px}
-#count{color:#eadbb5;min-width:74px;text-align:center;font-size:14px}
+nav button{background:#5c1a1b;color:#f7dc8a;padding:11px 9px;min-width:40px}
+#count{color:#eadbb5;min-width:56px;text-align:center;font-size:14px}
 .stage{display:block;width:100%;background:none;padding:0;color:var(--c)}
 .stage span{display:block;font-size:13px;color:#7b6a52}
+.photo img{display:block;width:100%;max-height:220px;object-fit:cover;border:2px solid #d9bd73;border-radius:14px;margin-top:10px;animation:fade .6s}
+.photo a{display:block;font-size:12px;color:#7b6a52}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px}
+.speaking{outline:4px solid #f7dc8a}
+.coach{font:700 40px Georgia,serif;text-align:center;color:var(--c);min-height:1.2em}
+.cover .ico{animation:float 2.5s ease-in-out infinite}.chap .ico{animation:float 2.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ico,.photo img{animation:none!important}}
 </style>
 </head>
 <body>
@@ -71,10 +80,12 @@ nav button{background:#5c1a1b;color:#f7dc8a;padding:11px 12px;min-width:46px}
   <button data-nav="contents">Contents</button>
   <span id="count"></span>
   <button data-nav="search">Search</button>
+  <button id="snd" aria-label="Page sound on or off">🔊</button>
   <button data-nav="next" aria-label="Next page">›</button>
 </nav>
 <script src="content.js"></script>
 <script src="anim.js"></script>
 <script src="book.js"></script>
+<script src="life.js"></script>
 </body>
 </html>
