@@ -1,108 +1,77 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1b7f4b">
-<title>donut4u Health</title>
+<meta name="theme-color" content="#3b1012">
+<title>donut4u Book of Health and Fitness</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#f2f7f3;color:#1c2b22;padding-bottom:80px;font-size:17px;line-height:1.5}
-header{background:#1b7f4b;color:#fff;padding:16px;font-size:21px;font-weight:700}
-main{padding:14px;max-width:600px;margin:auto}
-h2{font-size:20px;margin:6px 0 12px}
-button,.btn{font:inherit;border:0;border-radius:12px;cursor:pointer}
-.card{display:block;width:100%;text-align:left;background:#fff;color:inherit;padding:16px;margin-bottom:10px}
-.card small{display:block;color:#5d7266}
-input{width:100%;font:inherit;padding:12px;border:1px solid #bcd3c4;border-radius:12px;margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chips button{padding:8px 14px;background:#dcece2;color:#1c2b22}
-.chips button.on{background:#1b7f4b;color:#fff}
-ol{padding-left:22px;margin:10px 0 16px}
-.btn{display:block;text-align:center;text-decoration:none;background:#1b7f4b;color:#fff;padding:14px;margin-bottom:10px;width:100%}
-.note{background:#fff4d6;border-radius:12px;padding:12px;font-size:15px;margin-top:8px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #cfe0d5}
-nav button{flex:1;background:none;padding:14px 4px;border-radius:0;color:#5d7266}
-nav button.on{color:#1b7f4b;font-weight:700}
+html,body{height:100%}
+body{font-family:system-ui,sans-serif;background:#2a1a12;color:#2b2118;display:flex;flex-direction:column;height:100dvh;font-size:17px;line-height:1.5}
+#cover-edge{flex:1;min-height:0;max-width:560px;width:100%;margin:0 auto;padding:8px 8px 4px}
+#binding{height:100%;background:linear-gradient(90deg,#3b1012,#7a2325 7%,#5c1a1b);border-radius:8px 16px 16px 8px;padding:7px 9px 7px 14px;box-shadow:0 6px 18px #0009}
+#book{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;border-radius:4px 10px 10px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.page{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;background:#fdf6e3;box-shadow:inset 14px 0 18px -12px #6b4b1f88,inset -5px 0 0 #eadbb5}
+.paper{padding:18px 20px 30px 24px;min-height:100%;display:flex;flex-direction:column}
+.paper>*{flex-shrink:0}
+.turn .paper{animation:turn .35s ease-out}
+@keyframes turn{from{opacity:.2;transform:perspective(900px) rotateY(-14deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.turn .paper{animation:none}}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2}
+h2{color:var(--c);font-size:25px;margin:4px 0 12px;border-bottom:3px double var(--c);padding-bottom:6px}
+h3{color:var(--c);font-size:19px;margin:12px 0 4px}
+ol,ul{padding-left:22px;margin:8px 0}
+small{display:block;color:#7b6a52;font-size:14px}
+.num{margin-top:auto;text-align:center;font-family:Georgia,serif;color:#9c8660;padding-top:14px}
+.tag{align-self:flex-start;background:var(--c);color:#fff;border-radius:20px;padding:2px 12px;font-size:13px}
+.fig{display:block;width:100%;max-width:260px;margin:4px auto;color:var(--c);background:radial-gradient(#fff,#fbeecb);border:2px solid #d9bd73;border-radius:14px}
+.dish{font-size:84px;text-align:center;background:radial-gradient(#fff,#d3f9d8);border:2px solid #d9bd73;border-radius:14px;margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pills span{background:#fff;border:1px solid var(--c);border-radius:20px;padding:3px 12px;font-size:15px}
+.box{background:#fff;border-left:6px solid var(--c);padding:10px 12px;margin:6px 0;box-shadow:0 1px 4px #0002}
+.warn{background:#fff3bf}
+.src{font-size:14px;color:#7b6a52;font-style:italic}
+dt{font-weight:700;color:var(--c);margin-top:8px}
+button,.btn,input{font:inherit}
+button,.btn{cursor:pointer;border:0;border-radius:10px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--c);color:#fff;padding:12px;margin-top:10px}
+.gold{background:linear-gradient(#f7dc8a,#c99a2e);color:#3b1012;font-weight:700}
+.ghost2{background:#eadbb5;color:#2b2118}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px dotted #9c8660;padding:11px 2px;color:inherit}
+.row b{color:var(--c);font-family:Georgia,serif}
+input{display:block;width:100%;padding:11px;border:2px solid #d9bd73;border-radius:10px;background:#fff;margin:4px 0}
+.two{display:flex;gap:8px}.two>*{flex:1}
+.big{font:700 58px Georgia,serif;text-align:center;color:var(--c)}
+.mid{text-align:center}
+.step{display:flex;align-items:center;gap:8px;border-bottom:1px dotted #9c8660;padding:7px 0}
+.step span{flex:1}.step button{width:42px;height:42px;background:var(--c);color:#fff;font-size:22px}
+.opener .paper{background:var(--c);color:#fff}
+.opener .num{color:#fff}
+.chap{margin:auto;text-align:center;border:3px double #f7dc8a;padding:30px 16px;width:100%}
+.chap h1{font-size:33px;margin:8px 0}
+.ico{font-size:72px}
+.swipe{margin-top:22px;color:#f7dc8a}
+.coverpage .paper{background:radial-gradient(#8f2c2e,#4a1214);color:#f7dc8a;padding:16px}
+.cover{flex:1 0 auto;display:flex}
+.frame{flex:1;border:4px double #f7dc8a;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+.frame h1{font-size:34px;margin:14px 0;text-shadow:0 2px 2px #000}
+.frame p{letter-spacing:1px}
+nav{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px 8px}
+nav button{background:#5c1a1b;color:#f7dc8a;padding:11px 12px;min-width:46px}
+#count{color:#eadbb5;min-width:74px;text-align:center;font-size:14px}
 </style>
 </head>
 <body>
-<header>donut4u Health</header>
-<main id="app"></main>
+<div id="cover-edge"><div id="binding"><main id="book"></main></div></div>
 <nav>
-  <button data-tab="home">Home</button>
-  <button data-tab="exercise">Exercise</button>
-  <button data-tab="food">Food</button>
-  <button data-tab="me">Me</button>
+  <button data-nav="prev" aria-label="Previous page">‹</button>
+  <button data-nav="contents">Contents</button>
+  <span id="count"></span>
+  <button data-nav="search">Search</button>
+  <button data-nav="next" aria-label="Next page">›</button>
 </nav>
-<script>
-const EX = [
- {n:"Push-up",p:"Chest",r:"3 sets of 8",s:["Put your hands on the floor, a little wider than your shoulders.","Keep your body straight.","Lower your chest, then push up."],t:"Too hard? Put your knees on the floor."},
- {n:"Wall push-up",p:"Chest",r:"3 sets of 10",s:["Stand facing a wall with your hands on it.","Bend your elbows to bring your chest near the wall.","Push back."],t:"Good for beginners."},
- {n:"Superman",p:"Back",r:"3 sets of 10",s:["Lie face down with arms in front.","Lift your arms and legs a little.","Hold 2 seconds, then lower."],t:"Keep your neck relaxed."},
- {n:"Chair dip",p:"Arms",r:"3 sets of 8",s:["Sit on the edge of a sturdy chair, hands beside your hips.","Move your hips off the seat.","Bend your elbows, then push up."],t:"Use a chair that will not slide."},
- {n:"Arm circles",p:"Arms",r:"30 seconds each way",s:["Stretch your arms to the sides.","Make small circles forward.","Then circle backward."],t:"Also a good warm-up."},
- {n:"Plank",p:"Belly",r:"3 times, 20 seconds",s:["Rest on your forearms and toes.","Keep your body in a straight line.","Hold and breathe."],t:"Do not let your hips drop."},
- {n:"Crunch",p:"Belly",r:"3 sets of 10",s:["Lie on your back with knees bent.","Lift your shoulders a little off the floor.","Lower slowly."],t:"Do not pull your neck."},
- {n:"Squat",p:"Legs",r:"3 sets of 10",s:["Stand with feet shoulder width apart.","Sit back and down, chest up.","Stand up."],t:"Keep your heels on the floor."},
- {n:"Lunge",p:"Legs",r:"3 sets of 8 each leg",s:["Take a big step forward.","Bend both knees.","Push back to standing."],t:"Hold a wall if you lose balance."},
- {n:"Walking",p:"Whole body",r:"20 to 30 minutes",s:["Wear comfortable shoes.","Start slow.","Walk a bit faster when ready."],t:"Drink water."},
- {n:"Jumping jacks",p:"Whole body",r:"3 sets of 20",s:["Stand with feet together.","Jump your feet apart and raise your arms.","Jump back."],t:"Skip this if your knees hurt."}
-];
-const PARTS = ["All","Chest","Back","Arms","Belly","Legs","Whole body"];
-const app = document.getElementById("app");
-let part = "All", query = "";
-
-function show(tab){
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
-  if(tab==="home") home();
-  else if(tab==="exercise") list();
-  else app.innerHTML = "<h2>"+(tab==="food"?"Healthy food":"Me")+"</h2><p class='card'>Coming in the next step.</p>";
-  scrollTo(0,0);
-}
-
-function home(){
-  app.innerHTML = "<h2>Welcome!</h2>"+
-    "<button class='card' data-go='exercise'><b>Exercises</b><small>How to do each one</small></button>"+
-    "<button class='card' data-go='exercise'><b>Body parts</b><small>Chest, back, arms, belly, legs</small></button>"+
-    "<button class='card' data-go='food'><b>Healthy food</b><small>Foods and how to cook</small></button>"+
-    "<div class='note'>Warm up first. Stop if you feel pain or dizziness. If you have a health condition, ask a doctor before you start.</div>";
-}
-
-function list(){
-  app.innerHTML = "<h2>Exercises</h2><input id='q' type='search' placeholder='Search exercise'>"+
-    "<div class='chips'>"+PARTS.map(p=>"<button data-part='"+p+"' class='"+(p===part?"on":"")+"'>"+p+"</button>").join("")+"</div><div id='items'></div>";
-  const q = document.getElementById("q");
-  q.value = query;
-  q.oninput = ()=>{query=q.value;items();};
-  items();
-}
-
-function items(){
-  const found = EX.map((e,i)=>({e,i})).filter(x=>(part==="All"||x.e.p===part)&&x.e.n.toLowerCase().includes(query.trim().toLowerCase()));
-  document.getElementById("items").innerHTML = found.map(x=>"<button class='card' data-ex='"+x.i+"'><b>"+x.e.n+"</b><small>"+x.e.p+" · "+x.e.r+"</small></button>").join("") || "<p class='card'>No exercise found.</p>";
-}
-
-function detail(i){
-  const e = EX[i];
-  app.innerHTML = "<h2>"+e.n+"</h2><p>"+e.p+" · "+e.r+"</p><ol>"+e.s.map(s=>"<li>"+s+"</li>").join("")+"</ol>"+
-    "<a class='btn' target='_blank' rel='noopener' href='https://www.youtube.com/results?search_query="+encodeURIComponent("how to do "+e.n+" exercise")+"'>Find videos on YouTube</a>"+
-    "<button class='btn' data-go='exercise'>Back to list</button><div class='note'>"+e.t+"</div>";
-  scrollTo(0,0);
-}
-
-document.addEventListener("click",ev=>{
-  const b = ev.target.closest("button");
-  if(!b) return;
-  if(b.dataset.tab) show(b.dataset.tab);
-  else if(b.dataset.go) show(b.dataset.go);
-  else if(b.dataset.part){part=b.dataset.part;list();}
-  else if(b.dataset.ex) detail(+b.dataset.ex);
-});
-show("home");
-</script>
-<script src="food.js"></script>
-<script src="more.js"></script>
+<script src="content.js"></script>
+<script src="book.js"></script>
 </body>
 </html>
