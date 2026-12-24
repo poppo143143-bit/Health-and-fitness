@@ -1,5 +1,5 @@
 /* keeps a copy so the book opens without internet */
-const C="dh-book-4",FILES=["./","index.html","content.js","anim.js","book.js","life.js"];
+const C="dh-book-5",FILES=["./","index.html","content.js","anim.js","book.js","life.js","extra.js","extra.css"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("dh-")&&x!==C).map(x=>caches.delete(x))))));
 self.addEventListener("fetch",e=>{

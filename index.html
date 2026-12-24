@@ -72,14 +72,15 @@ nav button{background:#5c1a1b;color:#f7dc8a;padding:11px 9px;min-width:40px}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ico,.photo img{animation:none!important}}
 </style>
+<link rel="stylesheet" href="extra.css">
 </head>
 <body>
 <div id="cover-edge"><div id="binding"><main id="book"></main></div></div>
 <nav>
   <button data-nav="prev" aria-label="Previous page">‹</button>
-  <button data-nav="contents">Contents</button>
+  <button data-nav="contents" aria-label="Contents">📑</button>
   <span id="count"></span>
-  <button data-nav="search">Search</button>
+  <button data-nav="search" aria-label="Search">🔍</button>
   <button id="snd" aria-label="Page sound on or off">🔊</button>
   <button data-nav="next" aria-label="Next page">›</button>
 </nav>
@@ -87,5 +88,6 @@ nav button{background:#5c1a1b;color:#f7dc8a;padding:11px 9px;min-width:40px}
 <script src="anim.js"></script>
 <script src="book.js"></script>
 <script src="life.js"></script>
+<script src="extra.js"></script>
 </body>
 </html>
