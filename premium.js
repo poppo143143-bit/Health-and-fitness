@@ -79,7 +79,8 @@ function drawPlan(n){
   });
   body.innerHTML=head+"<div class='bar'><i style='width:"+Math.round(count/total*100)+"%'></i></div><p>"+count+" of "+total+" workouts done</p><div class='box warn'>Rest at least 1 day each week. Stop if something hurts. Ask a doctor first if you have a health condition.</div>"+h;
 }
-const drawAll=()=>{drawHome();pages.forEach((p,n)=>drawPlan(n))};
+window.premiumPage=home.i;
+const drawAll=()=>{drawHome();pages.forEach((p,n)=>drawPlan(n));window.premiumOpen=!!plans;if(window.onPremium)window.onPremium()};
 
 book.children[1].querySelector("h2").insertAdjacentHTML("afterend",jump(home.i,"⭐ Premium plans"));
 document.addEventListener("click",async ev=>{

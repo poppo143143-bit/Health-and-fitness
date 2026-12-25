@@ -1,6 +1,7 @@
 package com.donut4u.health;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -22,6 +23,7 @@ public class MainActivity extends Activity {
   private WebView web;
   private TextToSpeech voice;
   private View video;
+  private ValueCallback<Uri[]> picking;
   private WebChromeClient.CustomViewCallback videoDone;
 
   @Override
@@ -35,6 +37,7 @@ public class MainActivity extends Activity {
     web = new WebView(this);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setDomStorageEnabled(true);
+    web.getSettings().setMediaPlaybackRequiresUserGesture(false);
     web.addJavascriptInterface(new Voice(), "AndroidVoice");
     web.setWebViewClient(new WebViewClient() {
       @Override
@@ -46,6 +49,22 @@ public class MainActivity extends Activity {
       }
     });
     web.setWebChromeClient(new WebChromeClient() {
+      /* lets the user choose songs from the phone */
+      @Override
+      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+        if (picking != null) picking.onReceiveValue(null);
+        picking = callback;
+        Intent intent = params.createIntent();
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try {
+          startActivityForResult(intent, 1);
+        } catch (Exception e) {
+          picking = null;
+          return false;
+        }
+        return true;
+      }
+
       @Override
       public void onShowCustomView(View view, CustomViewCallback callback) {
         video = view;
@@ -65,6 +84,23 @@ public class MainActivity extends Activity {
     });
     setContentView(web);
     web.loadUrl(HOME);
+  }
+
+  @Override
+  protected void onActivityResult(int request, int result, Intent data) {
+    if (request != 1 || picking == null) return;
+    Uri[] chosen = null;
+    if (result == RESULT_OK && data != null) {
+      ClipData many = data.getClipData();
+      if (many != null) {
+        chosen = new Uri[many.getItemCount()];
+        for (int i = 0; i < chosen.length; i++) chosen[i] = many.getItemAt(i).getUri();
+      } else if (data.getData() != null) {
+        chosen = new Uri[] {data.getData()};
+      }
+    }
+    picking.onReceiveValue(chosen);
+    picking = null;
   }
 
   private void outside(Uri uri) {
