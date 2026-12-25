@@ -6,6 +6,9 @@ const aes=(k,use)=>crypto.subtle.importKey("raw",k,"AES-GCM",false,[use]);
 const open=async(k,box)=>crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(box[0])},await aes(k,"decrypt"),bytes(box[1]));
 const readPlans=async k=>JSON.parse(new TextDecoder().decode(await open(k,PREMIUM.data)));
 let plans=null;
+/* payment box shows only when both are filled in */
+const PRICE="99",CONTACT="https://www.facebook.com/share/1HPRzafb4Q/";
+const pay=()=>PRICE&&CONTACT?"<div class='box'><b>Buy Premium: ₱"+PRICE+" one time</b><p>1. Pay with GCash using this QR.</p><img src='gcash.png' alt='GCash QR code' style='display:block;width:100%;max-width:300px;margin:auto'><a class='btn' href='gcash.png' download='donut4u-gcash.png'>Save QR to my phone</a><p>2. Send your receipt to donut4u on Facebook.</p><a class='btn' href='"+CONTACT+"' target='_blank' rel='noopener'>Open donut4u on Facebook</a><p>3. You get your code. Type it below.</p></div>":"";
 
 async function unlock(code){
   const clean=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -30,7 +33,7 @@ const pages=PREMIUM.list.map((p,n)=>add(/plan$/.test(p.name)?p.name:p.name+" pla
 function drawHome(msg){
   home.body.innerHTML="<h2>⭐ Premium plans</h2>"+PREMIUM.list.map((p,n)=>jump(pages[n].i,(plans?"":"🔒 ")+p.icon+" "+p.name,p.weeks+" weeks")).join("")+
     (plans?"<div class='box'><b>✅ Premium is open on this phone.</b></div>":
-    "<div class='box'><b>Have a code?</b><input id='pcode' placeholder='DH-XXXX-XXXX-XXXX' autocomplete='off' autocapitalize='characters' spellcheck='false' aria-label='Premium code'><button class='btn gold' data-pm='unlock'>Unlock Premium</button><p id='pmsg' aria-live='polite'>"+(msg||"No code yet? Message donut4u to get one.")+"</p></div>");
+    pay()+"<div class='box'><b>Have a code?</b><input id='pcode' placeholder='DH-XXXX-XXXX-XXXX' autocomplete='off' autocapitalize='characters' spellcheck='false' aria-label='Premium code'><button class='btn gold' data-pm='unlock'>Unlock Premium</button><p id='pmsg' aria-live='polite'>"+(msg||"No code yet? Pay, then send your receipt.")+"</p></div>");
 }
 
 const link=n=>{const e=EX.find(x=>x.n===n);return e?"<button class='name' data-go='"+e.page+"'>"+n:"<button class='name'>"+n};
