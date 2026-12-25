@@ -1,0 +1,48 @@
+/* a livelier, more colorful book */
+body{background:linear-gradient(130deg,#5f3dc4,#d6336c,#f76707,#f59f00,#0ca678,#1c7ed6,#5f3dc4);background-size:500% 500%;animation:sky 24s linear infinite}
+@keyframes sky{50%{background-position:100% 100%}}
+#binding{position:relative;border:2px solid #ffd43b}
+body:not(.night) .page{background:linear-gradient(165deg,color-mix(in srgb,var(--c) 22%,#fff),#fffdf5 35%,#fff9db 70%,color-mix(in srgb,var(--c) 30%,#fff));box-shadow:inset 16px 0 20px -12px color-mix(in srgb,var(--c) 70%,#000),inset -6px 0 0 var(--c),inset 0 6px 0 #ffd43b}
+.paper{transform-origin:left center;will-change:transform}
+.paper h2{background-size:220% 100%;animation:shine 5s ease-in-out infinite;text-shadow:0 2px 2px #0005}
+@keyframes shine{50%{background-position:100% 0}}
+.pills span:nth-child(odd){background:#fff0f6;border-color:#d6336c}
+.pills span:nth-child(even){background:#e7f5ff;border-color:#1c7ed6}
+body:not(.night) .box:nth-of-type(3n+1){background:linear-gradient(100deg,#fff0f6,#fff);border-left-color:#d6336c}
+body:not(.night) .box:nth-of-type(3n+2){background:linear-gradient(100deg,#e6fcf5,#fff);border-left-color:#0ca678}
+body:not(.night) .box:nth-of-type(3n){background:linear-gradient(100deg,#e7f5ff,#fff);border-left-color:#1c7ed6}
+body:not(.night) .box.warn{background:#fff3bf;border-left-color:#f59f00}
+.fig{border:3px solid var(--c);box-shadow:0 0 0 4px #ffd43b88}
+
+/* flipping pages */
+.page.turn .paper{animation:flipNext .55s cubic-bezier(.2,.8,.3,1)}
+.page.turn.back .paper{transform-origin:right center;animation-name:flipBack}
+@keyframes flipNext{from{opacity:.3;transform:perspective(1100px) rotateY(-55deg) skewY(2deg)}}
+@keyframes flipBack{from{opacity:.3;transform:perspective(1100px) rotateY(55deg) skewY(-2deg)}}
+.page.here .paper>:not(.num){animation:pop .45s backwards}
+.page.here .paper>:nth-child(2){animation-delay:.07s}
+.page.here .paper>:nth-child(3){animation-delay:.14s}
+.page.here .paper>:nth-child(4){animation-delay:.21s}
+.page.here .paper>:nth-child(5){animation-delay:.28s}
+.page.here .paper>:nth-child(n+6){animation-delay:.35s}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.93)}}
+
+/* things that react */
+.wiggle{animation:wiggle .6s ease!important}
+@keyframes wiggle{20%{transform:rotate(-6deg) scale(1.08)}45%{transform:rotate(5deg) scale(1.05)}70%{transform:rotate(-3deg)}}
+.spark{position:fixed;z-index:20;pointer-events:none;font-size:18px;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.3) rotate(180deg);opacity:0}}
+.coverpage .paper,.opener .paper{position:relative;overflow:hidden}
+.bubble{position:absolute;bottom:-40px;font-size:26px;pointer-events:none;animation:rise 7s linear infinite}
+@keyframes rise{from{opacity:0}15%{opacity:.85}to{transform:translateY(-85vh) rotate(220deg);opacity:0}}
+.dish{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(3deg)}}
+
+/* free version mark */
+body.free #binding::after{content:"🍩 donut4u";position:absolute;right:16px;bottom:11px;z-index:5;pointer-events:none;font:700 13px Georgia,serif;color:#862e9c;background:#fff9;border-radius:12px;padding:1px 9px;opacity:.75}
+
+@media (prefers-reduced-motion:reduce){body,.paper h2,.dish,.bubble,.page .paper,.page.here .paper>*,.wiggle{animation:none!important}.spark,.bubble{display:none}}
+/* keep the looping effects after the pop-in */
+.page.here .paper>h2{animation:pop .45s backwards,shine 5s ease-in-out .45s infinite}
+.page.here .paper>.dish{animation:pop .45s backwards,bob 2.6s ease-in-out .45s infinite}
+@media (prefers-reduced-motion:reduce){.page.here .paper>h2,.page.here .paper>.dish{animation:none}}
