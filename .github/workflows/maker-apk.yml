@@ -19,7 +19,7 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           JAR=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar
           mkdir -p out
-          # SIGN_KEY keeps the same signature, so a new APK installs over the old one
+          # SIGN_KEY (repository secret) keeps the same signature, so a new APK installs over the old one
           if [ -n "$SIGN_KEY" ]; then
             echo "$SIGN_KEY" | tr -d ' \r\n' | base64 -d > out/key.p12
             echo "Signed with the saved donut4u key." > out/notes.txt
