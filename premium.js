@@ -4,8 +4,8 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 const aes=(k,use)=>crypto.subtle.importKey("raw",k,"AES-GCM",false,[use]);
 const open=async(k,box)=>crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(box[0])},await aes(k,"decrypt"),bytes(box[1]));
-const readPlans=async k=>JSON.parse(new TextDecoder().decode(await open(k,PREMIUM.data)));
-let plans=null;
+const readPlans=async k=>{const d=JSON.parse(new TextDecoder().decode(await open(k,PREMIUM.data)));meals=d.meals;return d.plans};
+let plans=null,meals=null;
 /* payment box shows only when both are filled in */
 const PRICE="99",CONTACT="https://www.facebook.com/share/1HPRzafb4Q/";
 const pay=()=>PRICE&&CONTACT?"<div class='box'><b>Buy Premium: ₱"+PRICE+" one time</b><p>1. Pay with GCash using this QR.</p><img src='gcash.png' alt='GCash QR code' style='display:block;width:100%;max-width:300px;margin:auto'><a class='btn' href='gcash.png' download='donut4u-gcash.png'>Save QR to my phone</a><p>2. Copy your phone code.</p><textarea id='phc' readonly rows='3' aria-label='Your phone code'>"+phoneCode+"</textarea><button class='btn' data-pm='copy'>Copy phone code</button><p>3. Send your receipt photo and phone code to donut4u on Facebook.</p><a class='btn' href='"+CONTACT+"' target='_blank' rel='noopener'>Open donut4u on Facebook</a><p>4. Paste the unlock code you get below.</p></div>":"";
@@ -51,10 +51,13 @@ function add(title,col){
   return {i,body:s.querySelector(".paper>div")};
 }
 const home=add("Premium plans","#ae3ec9");
-const pages=PREMIUM.list.map((p,n)=>add(/plan$/.test(p.name)?p.name:p.name+" plan",["#2b8a3e","#1971c2","#e8590c","#c2255c"][n%4]));
+const pages=PREMIUM.list.map((p,n)=>add(/plan$/.test(p.name)?p.name:p.name+" plan",["#2b8a3e","#1971c2","#e8590c","#c2255c","#0b7285","#d9480f","#6741d9","#a61e4d","#364fc7"][n%9]));
 
+const total=()=>PREMIUM.list.length;
+const sample=()=>{const w=PREMIUM.sample.workout,m=PREMIUM.sample.meal;return "<details><summary>🎁 Try free: a workout and a day of meals</summary><div class='day'><b>"+w.title+"</b>"+w.list.map(x=>"<div class='item'>"+link(x[0])+"<small>"+x[1]+"</small></button></div>").join("")+"</div><div class='day'><b>A day of meals</b><p>🌅 "+m.b+"<br>🍛 "+m.l+"<br>🍌 "+m.s+"<br>🌙 "+m.n+"</p></div></details>"};
+const teaser=()=>"<div class='offer'><b>Unlock everything for ₱"+PRICE+"</b><p>One time. No monthly fee.</p><ul><li>💪 "+total()+" programs: gym, home, sports, running</li><li>🍲 2 weekly meal plans with shopping list</li><li>📈 Progress tracker with charts</li><li>🏆 Certificate for each finished program</li><li>🎵 Your own music while you train</li><li>🍩 No watermark</li></ul></div>"+sample();
 function drawHome(msg){
-  home.body.innerHTML="<h2>⭐ Premium plans</h2>"+PREMIUM.list.map((p,n)=>jump(pages[n].i,(plans?"":"🔒 ")+p.icon+" "+p.name,p.weeks+" weeks")).join("")+
+  home.body.innerHTML="<h2>⭐ Premium plans</h2>"+(plans?"":teaser())+PREMIUM.list.map((p,n)=>jump(pages[n].i,(plans?"":"🔒 ")+p.icon+" "+p.name,p.weeks+" weeks")).join("")+
     (plans?"<div class='box'><b>✅ Premium is open on this phone.</b></div>":
     pay()+"<div class='box'><b>Have an unlock code?</b><textarea id='pcode' rows='4' placeholder='Paste it here (UL-...)' autocomplete='off' spellcheck='false' aria-label='Unlock code'></textarea><button class='btn gold' data-pm='unlock'>Unlock Premium</button><p id='pmsg' aria-live='polite'>"+(msg||"The code works only on this phone.")+"</p></div>");
 }
@@ -63,7 +66,7 @@ const link=n=>{const e=EX.find(x=>x.n===n);return e?"<button class='name' data-g
 function drawPlan(n){
   const info=PREMIUM.list[n],body=pages[n].body;
   const head="<span class='tag'>"+info.weeks+" weeks</span><h2>"+info.icon+" "+info.name+"</h2><p>"+info.who+"</p>";
-  if(!plans){body.innerHTML=head+"<div class='box'><b>🔒 This is a Premium plan.</b></div><button class='btn gold' data-go='"+home.i+"'>Unlock Premium</button>";return}
+  if(!plans){body.innerHTML=head+"<div class='box'><b>🔒 This is a Premium plan.</b></div>"+(n===0?sample():"")+"<button class='btn gold' data-go='"+home.i+"'>Unlock Premium</button>";return}
   const done=load("prog",{}),opened=[...body.querySelectorAll("details[open]")].map(d=>d.dataset.k);
   let h="",total=0,count=0;
   plans[n].phases.forEach(ph=>{
@@ -77,10 +80,10 @@ function drawPlan(n){
       h+="<details data-k='"+id+"'"+(opened.includes(id)?" open":"")+"><summary>Week "+w+" · "+ok+" of "+ph.days.length+" done</summary>"+inner+"</details>";
     }
   });
-  body.innerHTML=head+"<div class='bar'><i style='width:"+Math.round(count/total*100)+"%'></i></div><p>"+count+" of "+total+" workouts done</p><div class='box warn'>Rest at least 1 day each week. Stop if something hurts. Ask a doctor first if you have a health condition.</div>"+h;
+  body.innerHTML=head+(count===total?"<button class='btn gold' data-cert='"+n+"'>🏆 Get my certificate</button>":"")+"<div class='bar'><i style='width:"+Math.round(count/total*100)+"%'></i></div><p>"+count+" of "+total+" workouts done</p><div class='box warn'>Rest at least 1 day each week. Stop if something hurts. Ask a doctor first if you have a health condition.</div>"+h;
 }
 window.premiumPage=home.i;
-const drawAll=()=>{drawHome();pages.forEach((p,n)=>drawPlan(n));window.premiumOpen=!!plans;if(window.onPremium)window.onPremium()};
+const drawAll=()=>{drawHome();pages.forEach((p,n)=>drawPlan(n));window.premiumOpen=!!plans;window.premiumMeals=meals;if(window.onPremium)window.onPremium()};
 
 book.children[1].querySelector("h2").insertAdjacentHTML("afterend",jump(home.i,"⭐ Premium plans"));
 document.addEventListener("click",async ev=>{

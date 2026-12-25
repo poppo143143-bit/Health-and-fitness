@@ -46,3 +46,10 @@ body.free #binding::after{content:"🍩 donut4u";position:absolute;right:16px;bo
 .page.here .paper>h2{animation:pop .45s backwards,shine 5s ease-in-out .45s infinite}
 .page.here .paper>.dish{animation:pop .45s backwards,bob 2.6s ease-in-out .45s infinite}
 @media (prefers-reduced-motion:reduce){.page.here .paper>h2,.page.here .paper>.dish{animation:none}}
+/* the Premium offer and certificate */
+.offer{border-radius:16px;padding:14px;margin:6px 0;color:#3b1012;background:linear-gradient(120deg,#ffe066,#ffa8c5,#ffe066);background-size:200% 100%;animation:shine 4s ease-in-out infinite;box-shadow:0 4px 14px #0003}
+.offer>b{font:700 21px Georgia,serif}.offer ul{margin:4px 0}
+.cert{border:8px double #f59f00;border-radius:14px;padding:18px;text-align:center;background:#fffdf0;color:#3b1012}
+.cert h1{color:#862e9c}.cert h2{background:none;color:#c2255c;animation:none;box-shadow:none;text-shadow:none;border-bottom:2px solid #f59f00;border-radius:0}
+.cert .ico{font-size:56px}
+@media (prefers-reduced-motion:reduce){.offer{animation:none}}
