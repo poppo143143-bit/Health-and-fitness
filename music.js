@@ -6,7 +6,7 @@ const i=page("My music","#c2255c",()=>""),sec=document.createElement("section");
 sec.className="page";sec.style.setProperty("--c","#c2255c");
 sec.innerHTML="<div class='paper'><div></div><div class='num'>"+(i+1)+"</div></div>";book.appendChild(sec);
 const body=sec.querySelector(".paper>div");
-const picker=document.createElement("input");picker.type="file";picker.accept="audio/*";picker.multiple=true;picker.hidden=true;picker.id="songs";document.body.appendChild(picker);
+const picker=document.createElement("input");picker.type="file";picker.accept="audio/*";picker.multiple=true;picker.style.display="none";picker.id="songs";document.body.appendChild(picker);
 const mini=document.createElement("button");mini.id="mini";mini.hidden=true;mini.setAttribute("aria-label","Play or pause music");mini.dataset.mu="toggle";document.querySelector("nav").appendChild(mini);
 
 function draw(){
