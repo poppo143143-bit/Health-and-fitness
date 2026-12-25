@@ -18,6 +18,11 @@ const VIDEOS={
 };
 
 /* ---------- voice ---------- */
+/* the Android app has no web voice, so use the phone's own */
+if(!("speechSynthesis" in window)&&window.AndroidVoice){
+  window.SpeechSynthesisUtterance=function(t){this.text=t};
+  window.speechSynthesis={speak:u=>AndroidVoice.speak(u.text),cancel:()=>AndroidVoice.stop(),get speaking(){return AndroidVoice.speaking()}};
+}
 let coachTimer=null;
 function say(t,stop){
   if(!window.speechSynthesis)return;

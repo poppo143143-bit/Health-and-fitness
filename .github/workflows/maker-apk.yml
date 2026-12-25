@@ -1,4 +1,4 @@
-name: Build Code Maker APK
+name: Build APKs
 on:
   workflow_dispatch:
   push:
@@ -12,23 +12,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build and sign
+        env:
+          SIGN_KEY: ${{ secrets.SIGN_KEY }}
         run: |
           set -e
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           JAR=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar
-          mkdir -p out/classes out/dex
-          "$BT/aapt2" compile --dir android/res -o out/res.zip
-          "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest android/AndroidManifest.xml -A maker --min-sdk-version 24 --target-sdk-version 34 out/res.zip
-          javac --release 8 -classpath "$JAR" -d out/classes android/MainActivity.java
-          "$BT/d8" --lib "$JAR" --min-api 24 --output out/dex $(find out/classes -name '*.class')
-          (cd out/dex && zip -q ../base.apk classes.dex)
-          "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
-          keytool -genkeypair -keystore out/key.jks -storepass android -keypass android -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname CN=donut4u
-          "$BT/apksigner" sign --ks out/key.jks --ks-pass pass:android --out out/donut4u-code-maker.apk out/aligned.apk
-          "$BT/apksigner" verify out/donut4u-code-maker.apk
-      - name: Publish download
+          mkdir -p out
+          # SIGN_KEY keeps the same signature, so a new APK installs over the old one
+          if [ -n "$SIGN_KEY" ]; then
+            echo "$SIGN_KEY" | tr -d ' \r\n' | base64 -d > out/key.p12
+            echo "Signed with the saved donut4u key." > out/notes.txt
+          else
+            keytool -genkeypair -keystore out/key.p12 -storetype PKCS12 -storepass android -alias donut4u -keyalg EC -groupname secp256r1 -validity 10000 -dname CN=donut4u
+            echo "TEST BUILD: temporary signing key. Uninstall before installing a newer one." > out/notes.txt
+          fi
+          build() {
+            app=$1; assets=$2; name=$3; w=out/$app
+            mkdir -p $w/classes $w/dex
+            "$BT/aapt2" compile --dir android/$app/res -o $w/res.zip
+            "$BT/aapt2" link -o $w/base.apk -I "$JAR" --manifest android/$app/AndroidManifest.xml $assets --min-sdk-version 26 --target-sdk-version 34 --version-code "$GITHUB_RUN_NUMBER" --version-name "1.$GITHUB_RUN_NUMBER" $w/res.zip
+            javac --release 8 -classpath "$JAR" -d $w/classes android/$app/MainActivity.java
+            "$BT/d8" --lib "$JAR" --min-api 26 --output $w/dex $(find $w/classes -name '*.class')
+            (cd $w/dex && zip -q ../base.apk classes*.dex)
+            "$BT/zipalign" -f 4 $w/base.apk $w/aligned.apk
+            "$BT/apksigner" sign --ks out/key.p12 --ks-pass pass:android --ks-key-alias donut4u --out out/$name $w/aligned.apk
+            "$BT/apksigner" verify out/$name
+          }
+          build health "" donut4u-health.apk
+          build maker "-A maker" donut4u-code-maker.apk
+      - name: Publish downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete maker --yes --cleanup-tag || true
-          gh release create maker out/donut4u-code-maker.apk --target "$GITHUB_SHA" --title "donut4u Code Maker" --notes "Install the APK. A password is needed to use it."
+          gh release delete apps --yes --cleanup-tag || true
+          gh release create apps out/donut4u-health.apk out/donut4u-code-maker.apk --target "$GITHUB_SHA" --title "donut4u apps" --notes-file out/notes.txt
