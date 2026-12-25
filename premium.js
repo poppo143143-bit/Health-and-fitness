@@ -8,17 +8,40 @@ const readPlans=async k=>JSON.parse(new TextDecoder().decode(await open(k,PREMIU
 let plans=null;
 /* payment box shows only when both are filled in */
 const PRICE="99",CONTACT="https://www.facebook.com/share/1HPRzafb4Q/";
-const pay=()=>PRICE&&CONTACT?"<div class='box'><b>Buy Premium: ₱"+PRICE+" one time</b><p>1. Pay with GCash using this QR.</p><img src='gcash.png' alt='GCash QR code' style='display:block;width:100%;max-width:300px;margin:auto'><a class='btn' href='gcash.png' download='donut4u-gcash.png'>Save QR to my phone</a><p>2. Send your receipt to donut4u on Facebook.</p><a class='btn' href='"+CONTACT+"' target='_blank' rel='noopener'>Open donut4u on Facebook</a><p>3. You get your code. Type it below.</p></div>":"";
+const pay=()=>PRICE&&CONTACT?"<div class='box'><b>Buy Premium: ₱"+PRICE+" one time</b><p>1. Pay with GCash using this QR.</p><img src='gcash.png' alt='GCash QR code' style='display:block;width:100%;max-width:300px;margin:auto'><a class='btn' href='gcash.png' download='donut4u-gcash.png'>Save QR to my phone</a><p>2. Copy your phone code.</p><textarea id='phc' readonly rows='3' aria-label='Your phone code'>"+phoneCode+"</textarea><button class='btn' data-pm='copy'>Copy phone code</button><p>3. Send your receipt photo and phone code to donut4u on Facebook.</p><a class='btn' href='"+CONTACT+"' target='_blank' rel='noopener'>Open donut4u on Facebook</a><p>4. Paste the unlock code you get below.</p></div>":"";
+
+const url=a=>b64(a).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unurl=t=>bytes(t.replace(/-/g,"+").replace(/_/g,"/"));
+const EC={name:"ECDH",namedCurve:"P-256"};
+let phoneCode="";
+
+/* this phone's own key: the unlock code made for it works nowhere else */
+async function phoneKey(){
+  let jwk=load("phonekey",null);
+  if(!jwk){
+    const pair=await crypto.subtle.generateKey(EC,true,["deriveKey"]);
+    jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);save("phonekey",jwk);
+  }
+  const x=unurl(jwk.x),y=unurl(jwk.y),raw=new Uint8Array(65);raw[0]=4;raw.set(x,1);raw.set(y,33);
+  phoneCode="PH-"+url(raw);
+  return crypto.subtle.importKey("jwk",jwk,EC,false,["deriveKey"]);
+}
 
 async function unlock(code){
-  const clean=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(clean),"PBKDF2",false,["deriveBits"]);
-  const kek=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:bytes(PREMIUM.salt),iterations:PREMIUM.iter},base,256);
-  for(const box of PREMIUM.keys){
-    let key;try{key=await open(kek,box)}catch(e){continue}
+  const m=code.replace(/\s/g,"").match(/UL-([A-Za-z0-9_-]{151})/);
+  if(!m)return false;
+  try{
+    const all=unurl(m[1]),mine=await phoneKey();
+    const their=await crypto.subtle.importKey("raw",all.slice(0,65),EC,false,[]);
+    const k=await crypto.subtle.deriveKey({name:"ECDH",public:their},mine,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const key=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(12)},k,all.slice(65));
     plans=await readPlans(key);save("pk",b64(key));return true;
-  }
-  return false;
+  }catch(e){return false}
+}
+
+function copy(t){
+  const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();
+  const ok=document.execCommand("copy");a.remove();return ok;
 }
 
 function add(title,col){
@@ -33,7 +56,7 @@ const pages=PREMIUM.list.map((p,n)=>add(/plan$/.test(p.name)?p.name:p.name+" pla
 function drawHome(msg){
   home.body.innerHTML="<h2>⭐ Premium plans</h2>"+PREMIUM.list.map((p,n)=>jump(pages[n].i,(plans?"":"🔒 ")+p.icon+" "+p.name,p.weeks+" weeks")).join("")+
     (plans?"<div class='box'><b>✅ Premium is open on this phone.</b></div>":
-    pay()+"<div class='box'><b>Have a code?</b><input id='pcode' placeholder='DH-XXXX-XXXX-XXXX' autocomplete='off' autocapitalize='characters' spellcheck='false' aria-label='Premium code'><button class='btn gold' data-pm='unlock'>Unlock Premium</button><p id='pmsg' aria-live='polite'>"+(msg||"No code yet? Pay, then send your receipt.")+"</p></div>");
+    pay()+"<div class='box'><b>Have an unlock code?</b><textarea id='pcode' rows='4' placeholder='Paste it here (UL-...)' autocomplete='off' spellcheck='false' aria-label='Unlock code'></textarea><button class='btn gold' data-pm='unlock'>Unlock Premium</button><p id='pmsg' aria-live='polite'>"+(msg||"The code works only on this phone.")+"</p></div>");
 }
 
 const link=n=>{const e=EX.find(x=>x.n===n);return e?"<button class='name' data-go='"+e.page+"'>"+n:"<button class='name'>"+n};
@@ -61,14 +84,16 @@ const drawAll=()=>{drawHome();pages.forEach((p,n)=>drawPlan(n))};
 book.children[1].querySelector("h2").insertAdjacentHTML("afterend",jump(home.i,"⭐ Premium plans"));
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("button[data-pm]");if(!b)return;
+  if(b.dataset.pm==="copy"){$("phc").select();b.textContent=copy($("phc").value)?"✓ Copied":"Press and hold the code to copy";return}
   if(b.dataset.pm==="done"){const d=load("prog",{}),k=b.dataset.k;if(d[k])delete d[k];else d[k]=1;save("prog",d);drawPlan(+b.dataset.n);return}
   const code=$("pcode").value;if(!code.trim())return;
   if(!window.crypto||!crypto.subtle){$("pmsg").textContent="Open the app from its https link to unlock.";return}
   b.disabled=true;$("pmsg").textContent="Checking…";
-  try{if(await unlock(code))drawAll();else drawHome("That code is not correct. Please check it.")}
+  try{if(await unlock(code))drawAll();else drawHome("That code does not work on this phone. Check that you pasted all of it.")}
   catch(e){drawHome("Something went wrong. Please try again.")}
 });
 drawAll();mark();
+if(window.crypto&&crypto.subtle)phoneKey().then(()=>drawHome()).catch(()=>{});
 const saved=load("pk",null);
 if(saved)readPlans(bytes(saved)).then(p=>{plans=p;drawAll()}).catch(()=>{});
 })();

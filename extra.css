@@ -53,3 +53,4 @@ nav button{font-size:20px;min-width:48px}#count{font-size:14px}
 details{border:2px solid var(--c);border-radius:14px;background:#fff;margin:8px 0;padding:0 10px}
 summary{cursor:pointer;padding:13px 2px;font-weight:700;color:var(--c)}
 .item .name small{font-weight:400}
+textarea{font:13px/1.4 monospace;width:100%;padding:10px;border-radius:10px;border:2px solid var(--c);background:#fff;color:#2b2118;word-break:break-all;resize:none}

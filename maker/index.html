@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>donut4u Code Maker</title>
+<style>
+*{box-sizing:border-box}
+body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#f3f0ff;color:#2b2118}
+main{max-width:520px;margin:0 auto}
+h1{color:#5f3dc4;font-size:24px}
+input,textarea,button{font:inherit;width:100%;padding:13px;border-radius:12px;border:2px solid #b197fc;margin:6px 0;background:#fff}
+button{background:#5f3dc4;color:#fff;border:0;font-weight:700}
+button.two{background:#c2255c}
+textarea{word-break:break-all}
+.row{background:#fff;border-radius:10px;padding:8px 12px;margin:6px 0}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🍩 donut4u Code Maker</h1>
+<section id="lock">
+<p>Type your password one time.</p>
+<input id="pass" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+<button id="open">Open</button>
+</section>
+<section id="make" hidden>
+<p><b>Check the money in GCash history first.</b></p>
+<input id="name" placeholder="Buyer name">
+<textarea id="phone" rows="4" placeholder="Paste the buyer's phone code (PH-...)"></textarea>
+<button id="go">Make unlock code</button>
+<textarea id="out" rows="5" readonly placeholder="Unlock code appears here"></textarea>
+<button id="copy">Copy code</button>
+<button id="msg" class="two">Copy code with instructions</button>
+<h3>Buyers</h3>
+<div id="list"></div>
+</section>
+<p id="say" aria-live="polite"></p>
+</main>
+<script>
+const VAULT={"salt":"xPn/JkEGg6DWh2GOoloVcg==","box":["ZEC+Z1o9+wXhJij2","tiEKWR2th7HlKW97c2T9EPxOCfz62tAunZonS3MZ0DaXwWeC//JhEWH0rf0We9r8"]};
+const $=id=>document.getElementById(id);
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const url=a=>b64(a).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem("mk_"+k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem("mk_"+k,JSON.stringify(v))}catch(e){}};
+const say=t=>$("say").textContent=t;
+const EC={name:"ECDH",namedCurve:"P-256"};
+let key=null;
+
+async function openVault(pass){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass.toUpperCase().replace(/[^A-Z0-9]/g,"")),"PBKDF2",false,["deriveKey"]);
+  const kek=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:bytes(VAULT.salt),iterations:600000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(VAULT.box[0])},kek,bytes(VAULT.box[1])));
+}
+/* the unlock code can only be read by the phone that made the phone code */
+async function makeCode(text){
+  const m=text.replace(/\s/g,"").match(/PH-([A-Za-z0-9_-]{87})/);
+  if(!m)throw new Error("That is not a complete phone code.");
+  const phone=await crypto.subtle.importKey("raw",bytes(m[1]),EC,false,[]);
+  const mine=await crypto.subtle.generateKey(EC,true,["deriveKey"]);
+  const aes=await crypto.subtle.deriveKey({name:"ECDH",public:phone},mine.privateKey,{name:"AES-GCM",length:256},false,["encrypt"]);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:new Uint8Array(12)},aes,key);
+  const pub=new Uint8Array(await crypto.subtle.exportKey("raw",mine.publicKey));
+  const all=new Uint8Array(pub.length+ct.byteLength);all.set(pub);all.set(new Uint8Array(ct),pub.length);
+  return "UL-"+url(all);
+}
+function copy(t){
+  const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();
+  const ok=document.execCommand("copy");a.remove();say(ok?"Copied. Paste it in Messenger.":"Press and hold the code to copy it.");
+}
+function list(){
+  $("list").textContent="";
+  get("buyers",[]).slice().reverse().forEach(b=>{const d=document.createElement("div");d.className="row";d.textContent=b.name+" · "+b.date;$("list").appendChild(d)});
+}
+function show(){$("lock").hidden=true;$("make").hidden=false;list()}
+$("open").onclick=async()=>{
+  say("Checking…");
+  try{key=await openVault($("pass").value);put("k",b64(key));say("");show()}catch(e){say("Wrong password.")}
+};
+$("go").onclick=async()=>{
+  $("out").value="";
+  try{
+    const name=$("name").value.trim()||"No name";
+    $("out").value=await makeCode($("phone").value);
+    put("buyers",get("buyers",[]).concat({name,date:new Date().toLocaleDateString("en-CA")}));list();say("Code ready for "+name+".");
+  }catch(e){say(e.message.startsWith("That")?e.message:"Could not read that phone code. Ask the buyer to send it again.")}
+};
+$("phone").oninput=()=>{$("out").value="";say("")};
+$("copy").onclick=()=>$("out").value&&copy($("out").value);
+$("msg").onclick=()=>$("out").value&&copy("Thank you for buying donut4u Premium!\nIn the app, open Premium plans, paste this code and tap Unlock:\n\n"+$("out").value);
+if(get("k",null)){key=bytes(get("k",null));show()}
+</script>
+</body>
+</html>
